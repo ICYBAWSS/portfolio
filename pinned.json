@@ -35,5 +35,18 @@
     ],
     "stars": 2,
     "image": null
+  },
+  {
+    "name": "pulsemap",
+    "description": "Map a folder of drum samples into a browsable visual space. Local CLAP embeddings, Rust + wgpu.",
+    "url": "https://github.com/ICYBAWSS/pulsemap",
+    "language": "Rust",
+    "tags": [
+      "Rust",
+      "Python",
+      "WGSL"
+    ],
+    "stars": 0,
+    "image": "assets/projects/pulsemap.png"
   }
 ]
