@@ -354,7 +354,7 @@ a.proj{text-decoration:none;color:inherit;}
 .proj-card.has-bg{background:#14120e;}
 .proj-bg{position:absolute;inset:-10%;background-size:cover;background-position:center center;background-repeat:no-repeat;
   transform-origin:center center;transform:scale(1.06);
-  filter:blur(10px) saturate(.85);
+  filter:blur(4px) saturate(.95);
   transition:filter .3s ease,transform .3s ease;}
 .proj:hover .proj-bg{filter:blur(0) saturate(1);transform:scale(1);}
 
@@ -369,9 +369,7 @@ a.proj{text-decoration:none;color:inherit;}
 /* High-contrast dark scrim & white text for dark/normal project images */
 .proj-card.has-bg .proj-scrim,
 .proj-card.has-bg.light-text .proj-scrim{
-  background:linear-gradient(165deg,rgba(12,10,8,var(--scrim-top,.72)) 0%,rgba(12,10,8,var(--scrim-mid,.58)) 50%,rgba(12,10,8,var(--scrim-bot,.82)) 100%);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
+  background:linear-gradient(180deg,rgba(12,10,8,var(--scrim-top,.62)) 0%,rgba(12,10,8,var(--scrim-mid,.5)) 55%,rgba(12,10,8,var(--scrim-bot,.3)) 100%);
 }
 .proj-card.has-bg.light-text .proj-title,
 .proj-card.has-bg:not(.dark-text) .proj-title{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 10px rgba(0,0,0,.6);}
@@ -392,9 +390,7 @@ a.proj{text-decoration:none;color:inherit;}
 
 /* High-contrast light scrim & dark text for predominantly bright/white project images */
 .proj-card.has-bg.dark-text .proj-scrim{
-  background:linear-gradient(165deg,rgba(247,242,232,var(--scrim-top,.82)) 0%,rgba(243,237,224,var(--scrim-mid,.72)) 50%,rgba(238,229,212,var(--scrim-bot,.90)) 100%);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
+  background:linear-gradient(180deg,rgba(247,242,232,var(--scrim-top,.74)) 0%,rgba(243,237,224,var(--scrim-mid,.62)) 55%,rgba(238,229,212,var(--scrim-bot,.4)) 100%);
 }
 .proj-card.has-bg.dark-text .proj-title{color:#1a1208;text-shadow:0 1px 2px rgba(255,255,255,.8);}
 .proj-card.has-bg.dark-text .proj-num{color:rgba(70,48,22,.78);}
@@ -1513,21 +1509,21 @@ function applyCardTextColor(){   // sample multi-zone luminance of text area →
         if (avgLum > 140 || (brightRatio > 0.45 && darkRatio < 0.2)) {
           card.classList.add('dark-text');
           if (darkRatio > 0.15) {
-            card.style.setProperty('--scrim-top', '0.88');
-            card.style.setProperty('--scrim-mid', '0.78');
-            card.style.setProperty('--scrim-bot', '0.94');
+            card.style.setProperty('--scrim-top', '0.82');
+            card.style.setProperty('--scrim-mid', '0.7');
+            card.style.setProperty('--scrim-bot', '0.5');
           }
         } else {
           card.classList.add('light-text');
           if (brightRatio > 0.12) {
             // High contrast / bright spots in the text zone (e.g. glowing centers): strengthen scrim
-            card.style.setProperty('--scrim-top', '0.82');
-            card.style.setProperty('--scrim-mid', '0.72');
-            card.style.setProperty('--scrim-bot', '0.88');
+            card.style.setProperty('--scrim-top', '0.72');
+            card.style.setProperty('--scrim-mid', '0.6');
+            card.style.setProperty('--scrim-bot', '0.38');
           } else {
-            card.style.setProperty('--scrim-top', '0.68');
-            card.style.setProperty('--scrim-mid', '0.52');
-            card.style.setProperty('--scrim-bot', '0.78');
+            card.style.setProperty('--scrim-top', '0.6');
+            card.style.setProperty('--scrim-mid', '0.48');
+            card.style.setProperty('--scrim-bot', '0.28');
           }
         }
       } catch(e) {
