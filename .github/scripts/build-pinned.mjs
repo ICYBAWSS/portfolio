@@ -17,17 +17,24 @@ if (!Array.isArray(nodes)) {
   process.exit(1);
 }
 
-const auth = { Authorization: `bearer ${token}`, Accept: 'application/vnd.github.raw+json', 'User-Agent': 'pinned-builder' };
+const auth = { ...(token && { Authorization: `bearer ${token}` }), Accept: 'application/vnd.github+json', 'User-Agent': 'pinned-builder' };
 
 async function firstReadmeImage(repo) {
   try {
     const r = await fetch(`${api}/repos/${OWNER}/${repo}/readme`, { headers: auth });
-    if (!r.ok) return null;
-    const md = await r.text();
-    // first <img src="..."> (READMEs frequently use HTML img, e.g. FlipFocus) else first ![alt](url)
-    const img = md.match(/<img[^>]+src="([^"]+)"/) || md.match(/!\[[^\]]*\]\(([^)]+)\)/);
-    return img ? img[1] : null;
-  } catch { return null; }
+    if (!r.ok) { console.warn(`  ${repo}: readme HTTP ${r.status}`); return null; }
+    const { content, download_url } = await r.json();
+    const md = Buffer.from(content, 'base64').toString('utf8');
+    // first <img src="..."> (READMEs frequently use HTML img, e.g. FlipFocus) else first ![alt](url "title")
+    const img = md.match(/<img[^>]+src=["']([^"']+)["']/) || md.match(/!\[[^\]]*\]\(\s*<?([^)\s>]+)/);
+    if (!img) return null;
+    // READMEs often use repo-relative paths (e.g. pokertui: assets/screens/menu.png) — resolve
+    // them against the README's raw URL so fetch() gets an absolute URL.
+    let url = new URL(img[1], download_url).href;
+    // github.com/<o>/<r>/blob/<ref>/<path> serves an HTML page, not the image
+    url = url.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/');
+    return url;
+  } catch (e) { console.warn(`  ${repo}: readme image lookup failed: ${e.message}`); return null; }
 }
 
 async function vendorImage(repo, url) {
@@ -36,12 +43,21 @@ async function vendorImage(repo, url) {
     const extMatch = url.match(/\.(png|jpe?g|gif|webp)(\?|$)/i);
     const ext = extMatch ? extMatch[1].replace('jpeg', 'jpg') : 'png';
     const dest = join(OUT_DIR, `${repo}.${ext}`);
-    if (existsSync(dest) && statSync(dest).size > 0) return `assets/projects/${repo}.${ext}`; // idempotent
-    const r = await fetch(url, { headers: { 'User-Agent': 'pinned-builder' } });
-    if (!r.ok) return null;
-    mkdirSync(OUT_DIR, { recursive: true });
-    writeFileSync(dest, Buffer.from(await r.arrayBuffer()));
-    return `assets/projects/${repo}.${ext}`;
+    const rel = `assets/projects/${repo}.${ext}`;
+    const cached = existsSync(dest) && statSync(dest).size > 0;
+    // Always re-download so README image changes propagate (git only commits if bytes differ);
+    // on failure keep the previously vendored copy instead of dropping the preview.
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': 'pinned-builder' } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!/^image\//.test(r.headers.get('content-type') || '')) throw new Error(`not an image (${r.headers.get('content-type')})`);
+      mkdirSync(OUT_DIR, { recursive: true });
+      writeFileSync(dest, Buffer.from(await r.arrayBuffer()));
+      return rel;
+    } catch (e) {
+      console.warn(`  ${repo}: image download failed (${url}): ${e.message}${cached ? ' — keeping cached copy' : ''}`);
+      return cached ? rel : null;
+    }
   } catch { return null; }
 }
 
