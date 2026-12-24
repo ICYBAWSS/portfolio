@@ -217,6 +217,7 @@ textarea{height:42vh;resize:vertical}
 .bar{position:fixed;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 .bar>*{display:block;width:100%;max-width:528px;margin:auto}
 .btn{font:inherit;font-weight:600;text-align:center;text-decoration:none;padding:14px;border:0;border-radius:10px;background:var(--go);color:var(--on)}
+.file{width:100%;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.55}.plain{background:none;color:var(--ink);padding:10px;margin-top:4px}
 ol{list-style:none;margin:0;padding:0}li{padding:12px 0;border-bottom:1px solid var(--line)}
 .top{display:flex;gap:12px;justify-content:space-between}.q{font-weight:600;overflow-wrap:anywhere}
@@ -228,6 +229,7 @@ ol{list-style:none;margin:0;padding:0}li{padding:12px 0;border-bottom:1px solid 
 <form id="form"><label for="name">Playlist name</label><input id="name" placeholder="playlist" autocomplete="off">
 <label for="songs">Songs, one per line</label>
 <textarea id="songs" required placeholder="Artist - Song title&#10;Artist - Another song&#10;or a YouTube link"></textarea>
+<button type="button" class="btn file" id="pick">Load a text file</button><input type="file" id="file" accept=".txt,text/plain" hidden>
 <div id="fmtbox" hidden><label for="fmt">Format</label><select id="fmt"><option value="m4a">M4A (original quality, fastest)</option><option value="mp3">MP3</option></select></div>
 </form><ol id="list" hidden></ol></main>
 <div class="bar"><button class="btn" id="go" form="form">Get songs</button><a class="btn" id="zip" hidden>Download zip</a><button class="btn plain" id="again" hidden>Edit list</button></div>
@@ -244,6 +246,15 @@ $('form').onsubmit=async e=>{e.preventDefault();say();$('go').disabled=true;
   const d=await r.json();if(!r.ok)throw Error(d.error);location.hash=d.id;poll()}
  catch(e){say(e instanceof TypeError?'Can\'t reach the script. Is it still running?':e.message,'bad')}
  $('go').disabled=false};
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;
+ try{if(f.size>1e6)throw Error('That file is too big to be a song list');
+  const b=new Uint8Array(await f.arrayBuffer()),enc=b[0]==255&&b[1]==254?'utf-16le':b[0]==254&&b[1]==255?'utf-16be':'utf-8',t=new TextDecoder(enc).decode(b);
+  if(t.includes('\0'))throw Error('That doesn\'t look like a text file');
+  if(!t.trim())throw Error('That file is empty');
+  $('songs').value=t.trim();$('name').value=f.name.replace(/\.[^.]*$/,'');say('Loaded '+f.name)}
+ catch(e){say(e.message||'Couldn\'t read that file','bad')}
+ $('file').value=''};
 $('again').onclick=()=>{clearTimeout(timer);history.replaceState(0,'','/');say();view(false)};
 async function poll(){clearTimeout(timer);const id=location.hash.slice(1);if(!id)return;
  let j;try{const r=await fetch('/jobs/'+id);if(r.status==404){history.replaceState(0,'','/');view(false);return say('The script was restarted, so that download is gone. Start it again below.','bad')}j=await r.json()}
