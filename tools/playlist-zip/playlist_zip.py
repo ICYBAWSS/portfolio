@@ -41,6 +41,7 @@ VARIANTS = {
     "live", "cover", "karaoke", "instrumental", "remix", "sped", "slowed", "reverb",
     "nightcore", "8d", "reaction", "tutorial", "lesson", "acoustic", "loop", "hour",
     "hours", "concert", "mashup", "teaser", "trailer", "parody", "bass",
+    "unplugged", "session", "sessions", "demo", "rehearsal",
 }
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
 
